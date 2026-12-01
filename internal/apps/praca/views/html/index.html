@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Praça - Portal Nobre</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4a7c59">
+  <link rel="apple-touch-icon" href="/assets/logo.png">
+</head>
+<body class="home-body">
+  <div class="home-container">
+    <div class="top-actions">
+      <a href="/praca/html/ajuda.html" class="btn-icon shadow-sm" title="Ajuda">❓</a>
+      <a href="/" class="btn-icon shadow-sm" title="Voltar ao Portal">🏠</a>
+    </div>
+
+    <header>
+      <div class="logo-box praca-logo">🌳</div>
+      <h1>Praça</h1>
+      <p>Espaço de lazer e distrações — acesso livre, sem login.</p>
+    </header>
+
+    <main class="app-grid">
+      <div class="app-card-container">
+        <a href="/praca/html/slides.html" class="app-card shadow-sm">
+          <div class="app-icon">🖼️</div>
+          <div class="app-info">
+            <h3>Expositor de Fotos</h3>
+            <p>Apresentação de slides com galeria compartilhada.</p>
+            <span class="access-status" style="font-size: 0.7rem; color: hsl(var(--primary));">🔓 Acesso Livre</span>
+          </div>
+          <div class="app-arrow">→</div>
+        </a>
+        <a href="/praca/html/ajuda.html?app=slides" class="app-help-link">Como funciona? ❓</a>
+      </div>
+
+      <div class="app-card-container">
+        <a href="/praca/html/galeria3d.html" id="museum-app-card" class="app-card app-card-museum shadow-sm">
+          <div class="app-icon">🏛️</div>
+          <div class="app-info">
+            <h3>Galeria 3D & Museu Virtual</h3>
+            <p>Explore obras em paredes 3D com molduras e fichas técnicas.</p>
+            <span class="access-status museum-desktop-status" style="font-size: 0.7rem; color: hsl(var(--primary));">🔓 Acesso Livre</span>
+            <span class="museum-mobile-only-badge">🖥️ Disponível apenas para desktop</span>
+          </div>
+          <div class="app-arrow">→</div>
+        </a>
+        <a href="/praca/html/ajuda.html?app=galeria3d" class="app-help-link">Como funciona? ❓</a>
+      </div>
+
+      <div class="app-card-container">
+        <a href="/praca/html/general.html" class="app-card shadow-sm">
+          <div class="app-icon">🎲</div>
+          <div class="app-info">
+            <h3>Placar Nobre General</h3>
+            <p>Placar eletrônico do jogo de dados General.</p>
+            <span class="access-status" style="font-size: 0.7rem; color: hsl(var(--primary));">🔓 Acesso Livre</span>
+          </div>
+          <div class="app-arrow">→</div>
+        </a>
+        <a href="/praca/html/ajuda.html?app=general" class="app-help-link">Como funciona? ❓</a>
+      </div>
+
+      <div class="praca-coming-soon">
+        <span>✨ Em breve mais apps de distração por aqui.</span>
+      </div>
+    </main>
+
+    <footer style="text-align: center; margin-top: 3rem; font-size: 0.75rem; color: hsl(var(--muted-foreground));">
+      &copy; 2026 Portal Nobre — Praça.
+    </footer>
+  </div>
+  <script>
+    (function () {
+      const museumCard = document.getElementById('museum-app-card');
+      if (!museumCard) return;
+      const mq = window.matchMedia('(max-width: 900px)');
+      function syncMuseumCard() {
+        if (mq.matches) {
+          museumCard.classList.add('disabled');
+          museumCard.setAttribute('aria-disabled', 'true');
+          museumCard.setAttribute('tabindex', '-1');
+        } else {
+          museumCard.classList.remove('disabled');
+          museumCard.removeAttribute('aria-disabled');
+          museumCard.removeAttribute('tabindex');
+        }
+      }
+      museumCard.addEventListener('click', function (e) {
+        if (mq.matches) {
+          e.preventDefault();
+        }
+      });
+      if (mq.addEventListener) {
+        mq.addEventListener('change', syncMuseumCard);
+      } else if (mq.addListener) {
+        mq.addListener(syncMuseumCard);
+      }
+      syncMuseumCard();
+    })();
+  </script>
+</body>
+</html>
