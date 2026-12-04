@@ -44,26 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initGoogleAuth();
 });
 
-window.clearCache = function() {
-    if (confirm('Deseja limpar todo o cache e dados locais? Isso fará você sair de todas as sessões.')) {
-        localStorage.clear();
-        if ('caches' in window) {
-            caches.keys().then(names => {
-                for (let name of names) caches.delete(name);
-            });
-        }
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(registrations => {
-                for (let registration of registrations) {
-                    registration.unregister();
-                }
-            });
-        }
-        setTimeout(() => {
-            window.location.reload(true);
-        }, 500);
-    }
-};
 
 async function handleCredentialResponse(response) {
     try {

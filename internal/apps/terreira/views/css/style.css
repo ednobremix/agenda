@@ -1,0 +1,43 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #23352c; background: #f3f6f1; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+header { background: #23513c; color: white; padding: 2rem 1rem; }
+header div, main { max-width: 900px; margin: auto; }
+header a { color: #e1f3e5; }
+h1 { margin-bottom: .2rem; }
+main { padding: 1.5rem 1rem; }
+section, .notice, #login { background: white; border-radius: .6rem; padding: 1.2rem; margin-bottom: 1rem; }
+.notice { border-left: 4px solid #bd8c29; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.tabs button { background: white; color: #23513c; }
+.tabs button[aria-selected="true"] { background: #23513c; color: white; }
+.tabs button:focus-visible { outline: 3px solid #bd8c29; outline-offset: 2px; }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
+label { display: grid; gap: .3rem; }
+input, select, textarea, button { font: inherit; padding: .55rem; border: 1px solid #aebfb4; border-radius: .3rem; }
+textarea { min-width: 16rem; min-height: 4rem; }
+button { background: #23513c; color: white; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+li { margin: .5rem 0; }
+#message { color: #9a2929; }
+#house-code, #member-code { overflow-wrap: anywhere; }
+.house-summary { color: #111; padding: 1rem; }
+.house-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem; }
+.house-title h3 { font-size: 2rem; margin: 0; overflow-wrap: anywhere; }
+.house-info { padding-left: 1.5rem; font-size: 1.2rem; font-weight: 700; }
+.house-edit { background: none; border: 0; color: #e33924; font-size: .75rem; font-weight: 700; padding: .3rem; }
+.house-edit:hover { text-decoration: underline; }
+#lines { list-style: none; padding: 0; }
+.line-card { border: 1px solid #e5e7eb; border-radius: .5rem; padding: 1rem; margin: .75rem 0; }
+.line-header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.line-header h3 { margin: 0; flex: 1; overflow-wrap: anywhere; }
+.line-action { background: transparent; color: #23513c; border: 0; padding: .35rem; }
+.line-delete { color: #9a2929; }
+.line-card p { margin: .5rem 0; }
+.line-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+.line-badges span { background: #edf4ee; border-radius: 1rem; padding: .2rem .6rem; font-size: .85rem; overflow-wrap: anywhere; }
+.line-card summary { cursor: pointer; }
+.line-search { box-sizing: border-box; width: 100%; margin: .75rem 0 .25rem; }
+.line-member { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; }
+@media (max-width: 600px) { #line-form label, #line-form button { width: 100%; } #line-form input { box-sizing: border-box; width: 100%; } }
+@media (max-width: 480px) { .house-summary { padding: .5rem 0; } .house-info { padding-left: 0; } .house-title h3 { font-size: 1.5rem; } }

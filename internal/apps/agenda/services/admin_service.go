@@ -9,8 +9,8 @@ func GetAllUsers() ([]common_models.User, error) {
 	return common_admin.GetAllUsers()
 }
 
-func UpdateUserAccess(email string, hasAgenda, hasFinanceiro, hasEstoque bool) error {
-	return common_admin.UpdateUserAccess(email, hasAgenda, hasFinanceiro, hasEstoque)
+func UpdateUserAccess(email string, hasAgenda, hasFinanceiro, hasEstoque bool, hasTerreira *bool) error {
+	return common_admin.UpdateUserAccess(email, hasAgenda, hasFinanceiro, hasEstoque, hasTerreira)
 }
 
 func GetPayments() ([]common_models.UserPayment, error) {

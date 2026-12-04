@@ -14,8 +14,15 @@
   const elements = {
     adminTabUsers: document.getElementById('admin-tab-users'),
     adminTabPayments: document.getElementById('admin-tab-payments'),
+    adminTabTerreira: document.getElementById('admin-tab-terreira'),
     adminViewUsers: document.getElementById('admin-view-users'),
     adminViewPayments: document.getElementById('admin-view-payments'),
+    adminViewTerreira: document.getElementById('admin-view-terreira'),
+    terreiraForm: document.getElementById('terreira-form'),
+    terreiraEmail: document.getElementById('terreira-email'),
+    terreiraName: document.getElementById('terreira-name'),
+    terreiraSubmit: document.getElementById('terreira-submit'),
+    terreiraMessage: document.getElementById('terreira-message'),
     adminUserList: document.getElementById('admin-user-list'),
     userCount: document.getElementById('user-count'),
     filterApp: document.getElementById('filter-app'),
@@ -57,6 +64,8 @@
   function setupEventListeners() {
     elements.adminTabUsers.onclick = () => switchAdminTab('users');
     elements.adminTabPayments.onclick = () => switchAdminTab('payments');
+    elements.adminTabTerreira.onclick = () => switchAdminTab('terreira');
+    elements.terreiraForm.onsubmit = handleTerreiraSubmit;
     if (elements.filterApp) {
       elements.filterApp.onchange = () => {
         loadAdminUsers();
@@ -76,13 +85,45 @@
   function switchAdminTab(tab) {
     elements.adminTabUsers.classList.toggle('active', tab === 'users');
     elements.adminTabPayments.classList.toggle('active', tab === 'payments');
+    elements.adminTabTerreira.classList.toggle('active', tab === 'terreira');
     elements.adminViewUsers.classList.toggle('hidden', tab !== 'users');
     elements.adminViewPayments.classList.toggle('hidden', tab !== 'payments');
+    elements.adminViewTerreira.classList.toggle('hidden', tab !== 'terreira');
 
     if (tab === 'users') {
       loadAdminUsers();
-    } else {
+    } else if (tab === 'payments') {
       loadAdminPayments();
+    }
+  }
+
+  async function handleTerreiraSubmit(e) {
+    e.preventDefault();
+    const email = elements.terreiraEmail.value.trim();
+    const name = elements.terreiraName.value.trim();
+    if (!email || !name) {
+      elements.terreiraMessage.textContent = 'Informe o e-mail do proprietário e o nome da casa.';
+      return;
+    }
+
+    elements.terreiraSubmit.disabled = true;
+    elements.terreiraMessage.textContent = 'Cadastrando casa...';
+    try {
+      const resp = await fetch('/agenda/api/admin/terreira/houses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name })
+      });
+      if (resp.ok) {
+        elements.terreiraForm.reset();
+        elements.terreiraMessage.textContent = 'Casa cadastrada com sucesso.';
+      } else {
+        elements.terreiraMessage.textContent = 'Não foi possível cadastrar a casa. Verifique os dados e tente novamente.';
+      }
+    } catch (err) {
+      elements.terreiraMessage.textContent = 'Erro de conexão. Tente novamente.';
+    } finally {
+      elements.terreiraSubmit.disabled = false;
     }
   }
 
@@ -104,8 +145,10 @@
             filteredUsers = allUsers.filter(u => u.has_financeiro);
           } else if (filter === 'estoque') {
             filteredUsers = allUsers.filter(u => u.has_estoque);
+          } else if (filter === 'terreira') {
+            filteredUsers = allUsers.filter(u => u.has_terreira);
           } else if (filter === 'all_apps') {
-            filteredUsers = allUsers.filter(u => u.has_agenda && u.has_financeiro && u.has_estoque);
+            filteredUsers = allUsers.filter(u => u.has_agenda && u.has_financeiro && u.has_estoque && u.has_terreira);
           }
         }
 
@@ -154,16 +197,20 @@
           <td data-label="Acessos">
             <div style="display: flex; gap: 8px; align-items: center;">
               <label title="Acesso Agenda de Serviços" style="cursor: pointer; display: flex; align-items: center; gap: 2px;">
-                <input type="checkbox" ${u.has_agenda ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', this.checked, ${!!u.has_financeiro}, ${!!u.has_estoque})">
+                <input type="checkbox" ${u.has_agenda ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', this.checked, ${!!u.has_financeiro}, ${!!u.has_estoque}, ${!!u.has_terreira})">
                 📅
               </label>
               <label title="Acesso Financeiro" style="cursor: pointer; display: flex; align-items: center; gap: 2px;">
-                <input type="checkbox" ${u.has_financeiro ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', ${!!u.has_agenda}, this.checked, ${!!u.has_estoque})">
+                <input type="checkbox" ${u.has_financeiro ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', ${!!u.has_agenda}, this.checked, ${!!u.has_estoque}, ${!!u.has_terreira})">
                 💰
               </label>
               <label title="Acesso Estoque" style="cursor: pointer; display: flex; align-items: center; gap: 2px;">
-                <input type="checkbox" ${u.has_estoque ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', ${!!u.has_agenda}, ${!!u.has_financeiro}, this.checked)">
+                <input type="checkbox" ${u.has_estoque ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', ${!!u.has_agenda}, ${!!u.has_financeiro}, this.checked, ${!!u.has_terreira})">
                 📦
+              </label>
+              <label title="Acesso Terreira" style="cursor: pointer; display: flex; align-items: center; gap: 2px;">
+                <input type="checkbox" ${u.has_terreira ? 'checked' : ''} onchange="toggleUserAccess('${safeEmail}', ${!!u.has_agenda}, ${!!u.has_financeiro}, ${!!u.has_estoque}, this.checked)">
+                🌿
               </label>
             </div>
           </td>
@@ -187,7 +234,7 @@
     }).join('');
   }
 
-  window.toggleUserAccess = async function(email, hasAgenda, hasFinanceiro, hasEstoque) {
+  window.toggleUserAccess = async function(email, hasAgenda, hasFinanceiro, hasEstoque, hasTerreira) {
     try {
       const resp = await fetch('/agenda/api/admin/update-access', {
         method: 'POST',
@@ -196,7 +243,8 @@
           email, 
           has_agenda: !!hasAgenda,
           has_financeiro: !!hasFinanceiro,
-          has_estoque: !!hasEstoque
+          has_estoque: !!hasEstoque,
+          has_terreira: !!hasTerreira
         })
       });
       if (resp.ok) {

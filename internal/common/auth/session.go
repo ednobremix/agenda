@@ -170,6 +170,7 @@ const (
 	AppAgenda     = "agenda"
 	AppFinanceiro = "financeiro"
 	AppEstoque    = "estoque"
+	AppTerreira   = "terreira"
 )
 
 func HasAppAccess(user *common_models.User, app string) bool {
@@ -186,6 +187,8 @@ func HasAppAccess(user *common_models.User, app string) bool {
 		return user.HasFinanceiro
 	case AppEstoque:
 		return user.HasEstoque
+	case AppTerreira:
+		return user.HasTerreira
 	default:
 		return false
 	}

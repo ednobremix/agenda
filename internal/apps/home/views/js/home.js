@@ -6,12 +6,12 @@
   const USERNAME_FINANCEIRO = 'username';
   const CLIENT_ID = "665567298487-am8coo2krrd2msdno64p3ng5om1pfr75.apps.googleusercontent.com";
 
-  function checkAuth() {
-    const agendaUser = JSON.parse(localStorage.getItem(SESSION_KEY_AGENDA));
-    const financeiroUser = JSON.parse(localStorage.getItem(SESSION_KEY_FINANCEIRO));
-    const estoqueUser = JSON.parse(localStorage.getItem(SESSION_KEY_ESTOQUE));
-    const financeiroUserId = localStorage.getItem(USER_ID_FINANCEIRO);
-    const financeiroUsername = localStorage.getItem(USERNAME_FINANCEIRO);
+  function checkAuth(verified) {
+    const agendaUser = verified && JSON.parse(localStorage.getItem(SESSION_KEY_AGENDA));
+    const financeiroUser = verified && JSON.parse(localStorage.getItem(SESSION_KEY_FINANCEIRO));
+    const estoqueUser = verified && JSON.parse(localStorage.getItem(SESSION_KEY_ESTOQUE));
+    const financeiroUserId = verified && localStorage.getItem(USER_ID_FINANCEIRO);
+    const financeiroUsername = verified && localStorage.getItem(USERNAME_FINANCEIRO);
 
     const userBar = document.getElementById('user-bar');
     const userNameElem = document.getElementById('user-name');
@@ -43,6 +43,7 @@
     const agendaAppCard = document.getElementById('app-agenda');
     const financeiroAppCard = document.getElementById('app-financeiro');
     const estoqueAppCard = document.getElementById('app-estoque');
+    const terreiraAppCard = document.getElementById('app-terreira');
 
     if (loggedIn) {
       userBar.classList.remove('hidden');
@@ -55,8 +56,12 @@
       const hasAgenda = isAdmin || (userObj && userObj.has_agenda);
       const hasFinanceiro = isAdmin || (userObj && userObj.has_financeiro);
       const hasEstoque = isAdmin || (userObj && userObj.has_estoque);
+      const hasTerreira = isAdmin || (userObj && userObj.has_terreira);
 
-      updateAppStatus(true, isAdmin, hasAgenda, hasFinanceiro, hasEstoque);
+      updateAppStatus(true, isAdmin, hasAgenda, hasFinanceiro, hasEstoque, hasTerreira);
+      terreiraAppCard.classList.toggle('disabled', !hasTerreira);
+      terreiraAppCard.style.pointerEvents = hasTerreira ? 'auto' : 'none';
+      terreiraAppCard.style.opacity = hasTerreira ? '1' : '0.5';
       
       if (hasAgenda) {
         agendaAppCard.classList.remove('disabled');
@@ -92,6 +97,9 @@
       if (authSection) authSection.classList.remove('hidden');
       if (registerText) registerText.classList.remove('hidden');
       initGoogleAuth();
+      terreiraAppCard.classList.add('disabled');
+      terreiraAppCard.style.pointerEvents = 'none';
+      terreiraAppCard.style.opacity = '0.5';
       updateAppStatus(false);
     }
   }
@@ -143,10 +151,11 @@
     }
   }
 
-  function updateAppStatus(isLoggedIn, isAdmin, hasAgenda, hasFinanceiro, hasEstoque) {
+  function updateAppStatus(isLoggedIn, isAdmin, hasAgenda, hasFinanceiro, hasEstoque, hasTerreira) {
     const agendaStatus = document.querySelector('#app-agenda .access-status');
     const financeiroStatus = document.querySelector('#app-financeiro .access-status');
     const estoqueStatus = document.querySelector('#app-estoque .access-status');
+    const terreiraStatus = document.querySelector('#app-terreira .access-status');
 
     if (isLoggedIn) {
       if (isAdmin) {
@@ -156,6 +165,8 @@
         financeiroStatus.style.color = 'hsl(var(--primary))';
         estoqueStatus.textContent = '👑 Admin (Acesso Total)';
         estoqueStatus.style.color = 'hsl(var(--primary))';
+        terreiraStatus.textContent = '👑 Admin (Acesso Total)';
+        terreiraStatus.style.color = 'hsl(var(--primary))';
       } else {
         agendaStatus.textContent = hasAgenda ? '✓ Acesso Liberado' : '🚫 Acesso Restrito';
         agendaStatus.style.color = hasAgenda ? 'hsl(var(--primary))' : '#dc2626';
@@ -163,41 +174,30 @@
         financeiroStatus.style.color = hasFinanceiro ? 'hsl(var(--primary))' : '#dc2626';
         estoqueStatus.textContent = hasEstoque ? '✓ Acesso Liberado' : '🚫 Acesso Restrito';
         estoqueStatus.style.color = hasEstoque ? 'hsl(var(--primary))' : '#dc2626';
+        terreiraStatus.textContent = hasTerreira ? '✓ Acesso Liberado' : '🚫 Acesso Restrito';
+        terreiraStatus.style.color = hasTerreira ? 'hsl(var(--primary))' : '#dc2626';
       }
     } else {
       agendaStatus.textContent = '🔒 Requer Login';
       financeiroStatus.textContent = '🔒 Requer Login';
       estoqueStatus.textContent = '🔒 Requer Login';
+      terreiraStatus.textContent = '🔒 Requer Login';
     }
   }
 
-  window.clearCache = function() {
-    if (confirm('Deseja limpar todo o cache e dados locais? Isso fará você sair de todas as sessões.')) {
-      // Limpa Local Storage
-      localStorage.clear();
-      
-      // Limpa Caches do Browser (Service Worker Cache)
-      if ('caches' in window) {
-        caches.keys().then(names => {
-          for (let name of names) caches.delete(name);
-        });
-      }
 
-      // Desregistra Service Workers
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(registrations => {
-          for (let registration of registrations) {
-            registration.unregister();
-          }
-        });
+  fetch('/agenda/api/me', { cache: 'no-store' }).then(async response => {
+    if (response.ok) {
+      const user = await response.json();
+      localStorage.setItem(SESSION_KEY_AGENDA, JSON.stringify(user));
+      localStorage.setItem(SESSION_KEY_FINANCEIRO, JSON.stringify(user));
+      localStorage.setItem(SESSION_KEY_ESTOQUE, JSON.stringify(user));
+      checkAuth(true);
+    } else {
+      if (response.status === 401) {
+        [SESSION_KEY_AGENDA, SESSION_KEY_FINANCEIRO, SESSION_KEY_ESTOQUE, USER_ID_FINANCEIRO, USERNAME_FINANCEIRO, 'role', 'has_agenda', 'has_financeiro', 'has_estoque'].forEach(key => localStorage.removeItem(key));
       }
-
-      // Recarrega a página limpando o cache do navegador
-      setTimeout(() => {
-        window.location.reload(true);
-      }, 500);
+      checkAuth(false);
     }
-  };
-
-  checkAuth();
+  }).catch(() => checkAuth(false));
 })();

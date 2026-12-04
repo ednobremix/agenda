@@ -25,11 +25,13 @@ func AuthenticateGoogle(ctx context.Context, credential string) (*common_models.
 	err = common_models.GORM.Where("google_id = ?", claims.Sub).First(&u).Error
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		err = common_models.GORM.Where("email = ?", claims.Email).First(&u).Error
+		err = common_models.GORM.Where("lower(email) = ?", strings.ToLower(claims.Email)).First(&u).Error
 		if err == nil {
 			u.GoogleID = claims.Sub
-			common_models.GORM.Save(&u)
-		} else {
+			if err := common_models.GORM.Save(&u).Error; err != nil {
+				return nil, err
+			}
+		} else if errors.Is(err, gorm.ErrRecordNotFound) {
 			u = common_models.User{
 				Name:             claims.Name,
 				Business:         "Google User",
@@ -44,6 +46,8 @@ func AuthenticateGoogle(ctx context.Context, credential string) (*common_models.
 				return nil, err
 			}
 			common_utils.EnqueueAdminNotification(u)
+		} else {
+			return nil, err
 		}
 	} else if err != nil {
 		return nil, err

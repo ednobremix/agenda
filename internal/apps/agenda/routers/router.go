@@ -19,6 +19,7 @@ func RegisterAgendaRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /agenda/api/admin/users", auth.RequireAdmin(handlers.HandleDeleteUser))
 	mux.HandleFunc("/agenda/api/admin/update-permission", auth.RequireAdmin(handlers.HandleUpdateUserPermission))
 	mux.HandleFunc("/agenda/api/admin/update-access", auth.RequireAdmin(handlers.HandleUpdateUserAccess))
+	mux.HandleFunc("POST /agenda/api/admin/terreira/houses", auth.RequireAdmin(handlers.HandleCreateTerreiraHouse))
 	mux.HandleFunc("/agenda/api/admin/payments", auth.RequireAdmin(handlers.HandleGetPayments))
 	mux.HandleFunc("POST /agenda/api/admin/payments", auth.RequireAdmin(handlers.HandleCreatePayment))
 	mux.HandleFunc("PUT /agenda/api/admin/payments", auth.RequireAdmin(handlers.HandleUpdatePayment))

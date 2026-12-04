@@ -15,6 +15,7 @@ import (
 	estoque_routers "massage-scheduler/internal/apps/estoque/routers"
 	financeiro_routers "massage-scheduler/internal/apps/financeiro/routers"
 	praca_routers "massage-scheduler/internal/apps/praca/routers"
+	terreira_routers "massage-scheduler/internal/apps/terreira/routers"
 	"massage-scheduler/internal/common/models"
 	common_utils "massage-scheduler/internal/common/utils"
 )
@@ -29,17 +30,28 @@ func main() {
 	financeiro_routers.RegisterRoutes(mux)
 	estoque_routers.RegisterRoutes(mux)
 	praca_routers.RegisterRoutes(mux)
+	if err := terreira_routers.RegisterRoutes(mux, common_models.GORM); err != nil {
+		log.Fatalf("Erro ao inicializar Terreira: %v", err)
+	}
 
 	// Pré-instanciar servidores de arquivos estáticos
 	agendaFS := http.FileServer(http.Dir("internal/apps/agenda/views"))
 	financeiroFS := http.FileServer(http.Dir("internal/apps/financeiro/views"))
 	estoqueFS := http.FileServer(http.Dir("internal/apps/estoque/views"))
 	pracaFS := http.FileServer(http.Dir("internal/apps/praca/views"))
+	terreiraFS := http.FileServer(http.Dir("internal/apps/terreira/views"))
 	homeFS := http.FileServer(http.Dir("internal/apps/home/views"))
 
 	http.Handle("/agenda/", http.StripPrefix("/agenda/", agendaFS))
 	http.Handle("/financeiro/", http.StripPrefix("/financeiro/", financeiroFS))
 	http.Handle("/estoque/", http.StripPrefix("/estoque/", estoqueFS))
+	http.HandleFunc("/terreira/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/terreira/" {
+			http.Redirect(w, r, "/terreira/html/index.html", http.StatusSeeOther)
+			return
+		}
+		http.StripPrefix("/terreira/", terreiraFS).ServeHTTP(w, r)
+	})
 	http.HandleFunc("/praca/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/praca/" {
 			http.Redirect(w, r, "/praca/html/index.html", http.StatusMovedPermanently)
@@ -65,6 +77,7 @@ func main() {
 		"/estoque/ajuda.html":    "/estoque/html/ajuda.html",
 		"/estoque/index.html":    "/estoque/html/index.html",
 		"/praca":                 "/praca/html/index.html",
+		"/terreira":              "/terreira/",
 		"/praca/index.html":      "/praca/html/index.html",
 		"/praca/ajuda.html":      "/praca/html/ajuda.html",
 		"/praca/slides.html":     "/praca/html/slides.html",

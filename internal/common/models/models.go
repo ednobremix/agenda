@@ -26,6 +26,7 @@ type User struct {
 	HasAgenda        bool           `json:"has_agenda" gorm:"default:false"`
 	HasFinanceiro    bool           `json:"has_financeiro" gorm:"default:false"`
 	HasEstoque       bool           `json:"has_estoque" gorm:"default:false"`
+	HasTerreira      bool           `json:"has_terreira" gorm:"default:false"`
 }
 
 // Estruturas antigas para manter compatibilidade com controllers existentes (se necessário)
