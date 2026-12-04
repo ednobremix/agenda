@@ -222,20 +222,23 @@
   async function checkSession() {
     const session = localStorage.getItem(SESSION_KEY);
     if (session) {
-      currentUser = JSON.parse(session);
-      // Revalida perfil para atualizar roles/permissões
       try {
-        const resp = await fetch(`/agenda/api/me?email=${encodeURIComponent(currentUser.email)}`);
-        if (resp.ok) {
-          const freshUser = await resp.json();
-          currentUser = freshUser;
-          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-          localStorage.setItem('role', currentUser.role); // Salva a role para a Home
-          localStorage.setItem('has_agenda', currentUser.has_agenda);
-          localStorage.setItem('has_financeiro', currentUser.has_financeiro);
+        const resp = await fetch('/agenda/api/me', { cache: 'no-store' });
+        if (resp.status === 401) {
+          ['portalnobre-session', 'financeiro_user', 'estoque_user', 'user_id', 'username', 'role', 'has_agenda', 'has_financeiro', 'has_estoque'].forEach(key => localStorage.removeItem(key));
+          window.location.href = '/agenda/html/login.html';
+          return;
         }
+        if (!resp.ok) throw new Error('Não foi possível validar a sessão.');
+        currentUser = await resp.json();
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        localStorage.setItem('role', currentUser.role);
+        localStorage.setItem('has_agenda', currentUser.has_agenda);
+        localStorage.setItem('has_financeiro', currentUser.has_financeiro);
       } catch (err) {
         console.error("Erro ao revalidar sessão:", err);
+        alert('Não foi possível validar sua sessão. Verifique a conexão e tente novamente.');
+        return;
       }
       await showApp();
     } else {

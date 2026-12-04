@@ -24,6 +24,7 @@
       <div class="view-switcher">
         <button id="admin-tab-users" class="view-btn active">Usuários</button>
         <button id="admin-tab-payments" class="view-btn">Pagamentos</button>
+        <button id="admin-tab-terreira" class="view-btn">Terreira</button>
       </div>
 
       <div id="admin-view-users">
@@ -35,6 +36,7 @@
               <option value="agenda">Agenda de Serviços</option>
               <option value="financeiro">Financeiro Nobre</option>
               <option value="estoque">Estoque Nobre</option>
+              <option value="terreira">Terreira</option>
               <option value="all_apps">Todos os Apps</option>
             </select>
           </div>
@@ -86,6 +88,22 @@
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div id="admin-view-terreira" class="hidden">
+        <h2>Cadastro inicial Terreira</h2>
+        <form id="terreira-form">
+          <div class="form-group">
+            <label for="terreira-email">E-mail do proprietário</label>
+            <input type="email" id="terreira-email" required>
+          </div>
+          <div class="form-group">
+            <label for="terreira-name">Nome da casa</label>
+            <input type="text" id="terreira-name" required>
+          </div>
+          <button type="submit" id="terreira-submit" class="btn-wide bg-primary shadow-sm">Cadastrar casa</button>
+          <p id="terreira-message" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </div>
   </div>

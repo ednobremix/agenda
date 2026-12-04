@@ -17,13 +17,15 @@ func GetAllUsers() ([]common_models.User, error) {
 	return users, nil
 }
 
-func UpdateUserAccess(email string, hasAgenda, hasFinanceiro, hasEstoque bool) error {
+func UpdateUserAccess(email string, hasAgenda, hasFinanceiro, hasEstoque bool, hasTerreira *bool) error {
+	updates := map[string]any{
+		"has_agenda": hasAgenda, "has_financeiro": hasFinanceiro, "has_estoque": hasEstoque,
+	}
+	if hasTerreira != nil {
+		updates["has_terreira"] = *hasTerreira
+	}
 	return common_models.GORM.Model(&common_models.User{}).Where("email = ?", email).
-		Updates(map[string]any{
-			"has_agenda":     hasAgenda,
-			"has_financeiro": hasFinanceiro,
-			"has_estoque":    hasEstoque,
-		}).Error
+		Updates(updates).Error
 }
 
 func GetPayments() ([]common_models.UserPayment, error) {

@@ -5,6 +5,7 @@ type UpdateUserAccessRequest struct {
 	HasAgenda     bool   `json:"has_agenda"`
 	HasFinanceiro bool   `json:"has_financeiro"`
 	HasEstoque    bool   `json:"has_estoque"`
+	HasTerreira   *bool  `json:"has_terreira"`
 }
 
 type UpdatePaymentRequest struct {

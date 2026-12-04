@@ -94,7 +94,7 @@ func UpdateUserPermission(input models.UpdateUserPermissionInput) error {
 }
 
 func UpdateUserAccess(input models.UpdateUserAccessInput) error {
-	return common_admin.UpdateUserAccess(input.Email, input.HasAgenda, input.HasFinanceiro, input.HasEstoque)
+	return common_admin.UpdateUserAccess(input.Email, input.HasAgenda, input.HasFinanceiro, input.HasEstoque, input.HasTerreira)
 }
 
 func DeleteUser(email, currentUserEmail string) error {
